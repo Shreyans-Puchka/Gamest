@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Gamest</title>
+<style>
+body{font-family:Arial;text-align:center;background:#202020;color:white}
+button,input{font-size:18px;margin:6px;padding:10px}
+.box{background:#333;padding:20px;margin:20px auto;width:80%;border-radius:12px}
+</style>
+</head>
+<body>
+
+<h1>Gamest</h1>
+<div class="box">
+<p id="text">Leave there is no game here</p>
+<div id="buttons">
+<button onclick="quitGame()">quit</button>
+<button onclick="continueGame()">continue</button>
+</div>
+</div>
+
+<script>
+let stage = 0;
+let energy = 100, stairs = 25, stairChoices = 0;
+let playerScore = 0, computerScore = 0, rpsRound = 1;
+
+function setText(t){document.getElementById("text").innerHTML = t;}
+function setButtons(html){document.getElementById("buttons").innerHTML = html;}
+
+function quitGame(){
+    setText("OK Leave !!<br><br>Press any key to continue...");
+    setButtons("");
+}
+
+function continueGame(){
+    stage++;
+    if(stage==1){
+        setText("Why are you still here ??");
+        setButtons('<button onclick="quitGame()">quit</button><button onclick="continueGame()">continue</button>');
+    }
+    else if(stage==2){
+        setText("Whyyyy ???!!!<br>Just leavee uhhh !!");
+        setButtons('<button onclick="quitGame()">quit</button><button onclick="continueGame()">continue</button><button onclick="quitGame()">mega quit</button>');
+    }
+    else if(stage==3){
+        setText("Ok Mister !!<br>Waste Your Timeeee !!! but you still have a chance !!");
+        setButtons('<button onclick="quitGame()">quit</button><button onclick="continueGame()">continue</button><button onclick="quitGame()">mega quit</button>');
+    }
+    else if(stage==4){
+        setText("Ok Mister !!<br>Do what you want now?");
+        setButtons(`
+            <button onclick="setText('Not my problem !')">1. There is nothing to do</button>
+            <button onclick="setText('As your wish !!')">2. Get bored</button>
+            <button onclick="setText('Thanks !!!')">3. Quit!</button>
+            <button onclick="showGames()">continue</button>
+        `);
+    }
+}
+
+function showGames(){
+    setText("Uhh you found a hack so no problem... play the game<br>Choose a number:");
+    setButtons(`
+        <button onclick="diceGame()">1. Roll Dice</button>
+        <button onclick="treasureGame()">2. Treasure Hunt</button>
+        <button onclick="stairsGame()">3. Energy Stairs</button>
+        <button onclick="robloxMaker()">4. Roblox ID Maker</button>
+        <button onclick="rpsGame()">5. Rock Paper Scissors</button>
+    `);
+}
+
+function diceGame(){
+    let dice = Math.floor(Math.random()*6)+1;
+    let msg = ["Worst Luck ever !","Bad luck !","Normal luck","Nice luck !","Good luck !","Best luck !"];
+    setText("Roll Dice<br>You rolled: "+dice+"<br>"+msg[dice-1]);
+    endButton();
+}
+
+function treasureGame(){
+    let treasure = Math.floor(Math.random()*4)+1;
+    setText("Dungeon Treasure Hunt<br>Choose path 1, 2, 3, or 4. You have 2 chances.");
+    setButtons(`
+        <input id="guess" type="number">
+        <button onclick="checkTreasure(${treasure},1)">Guess</button>
+    `);
+}
+
+function checkTreasure(treasure,chance){
+    let g = Number(document.getElementById("guess").value);
+    if(g==treasure){
+        setText("You found the treasure !!");
+        endButton();
+    }
+    else if(chance==1){
+        setText("Wrong!! Write your next choice.");
+        setButtons(`<input id="guess" type="number"><button onclick="checkTreasure(${treasure},2)">Guess</button>`);
+    }
+    else{
+        setText("Wrong!!<br>The correct answer was "+treasure);
+        endButton();
+    }
+}
+
+function stairsGame(){
+    energy = 100; stairs = 25; stairChoices = 0;
+    showStairs();
+}
+
+function showStairs(){
+    if(stairs<=0){
+        setText("You won! You climbed all the stairs!");
+        endButton();
+        return;
+    }
+    if(energy<=0){
+        setText("You lose! No energy left.");
+        endButton();
+        return;
+    }
+    if(stairChoices>=5){
+        setText("You lose! You used all 5 options but still have stairs left.<br>Stairs left = "+stairs);
+        endButton();
+        return;
+    }
+
+    setText("Energy Stairs Taker<br>Energy = "+energy+"<br>Stairs remaining = "+stairs+"<br>Choice "+(stairChoices+1)+"/5");
+    setButtons(`
+        <button onclick="stairsChoice(15,5)">Fast 5 stairs</button>
+        <button onclick="stairsChoice(20,5)">Jump 5 stairs</button>
+        <button onclick="stairsChoice(35,10)">Run 10 stairs</button>
+        <button onclick="stairsChoice(45,5)">Slowly 5 stairs</button>
+        <button onclick="setText('Card Declined! You are poor!'); stairChoices++; setTimeout(showStairs,1000)">Take lift</button>
+        <button onclick="stairsChoice(10,5)">Walk 5 stairs</button>
+    `);
+}
+
+function stairsChoice(cost,steps){
+    energy -= cost;
+    stairs -= steps;
+    stairChoices++;
+    showStairs();
+}
+
+function robloxMaker(){
+    setText("Roblox ID Maker<br>Enter username:");
+    setButtons(`<input id="username"><button onclick="makeRoblox()">Improve</button>`);
+}
+
+function makeRoblox(){
+    let name = document.getElementById("username").value;
+    let improved = "";
+    for(let ch of name){
+        if(ch>='A' && ch<='Z') improved += ch.toLowerCase();
+        else if(ch>='a' && ch<='z') improved += ch.toUpperCase();
+        else improved += ch;
+    }
+    setText("Original Username: "+name+"<br>Improved Username: "+improved);
+    endButton();
+}
+
+function rpsGame(){
+    playerScore = 0; computerScore = 0; rpsRound = 1;
+    showRPS();
+}
+
+function showRPS(){
+    if(rpsRound>5){
+        let result = "It's a tie overall!";
+        if(playerScore>computerScore) result = "You are the overall winner!";
+        if(playerScore<computerScore) result = "Computer wins overall!";
+        setText("Final Result after 5 rounds:<br>"+result);
+        endButton();
+        return;
+    }
+    setText("Rock, Paper, Scissors<br>Round "+rpsRound+"<br>Score: You "+playerScore+" | Computer "+computerScore);
+    setButtons(`
+        <button onclick="playRPS('Rock')">Rock</button>
+        <button onclick="playRPS('Paper')">Paper</button>
+        <button onclick="playRPS('Scissors')">Scissors</button>
+    `);
+}
+
+function playRPS(player){
+    let options = ["Rock","Paper","Scissors"];
+    let computer = options[Math.floor(Math.random()*3)];
+    let msg = "Computer chose: "+computer+"<br>";
+
+    if(player==computer) msg += "It's a tie!";
+    else if((player=="Rock"&&computer=="Scissors")||(player=="Paper"&&computer=="Rock")||(player=="Scissors"&&computer=="Paper")){
+        msg += "You win this round!";
+        playerScore++;
+    }
+    else{
+        msg += "Computer wins this round!";
+        computerScore++;
+    }
+
+    rpsRound++;
+    setText(msg);
+    setButtons(`<button onclick="showRPS()">Next Round</button>`);
+}
+
+function endButton(){
+    setButtons(`<button onclick="showGames()">Back to Games</button>`);
+}
+</script>
+
+</body>
+</html>
